@@ -49,7 +49,7 @@ const search = async (params: Params) => {
     return await fetch(SEARCH_IMAGE_URL, {
       body: data,
       method: 'POST',
-      signal: AbortSignal.timeout(10000),
+      signal: AbortSignal.timeout(REQUEST_TIMEOUT),
     })
   }
 
