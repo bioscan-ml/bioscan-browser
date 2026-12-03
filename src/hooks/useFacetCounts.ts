@@ -6,6 +6,7 @@ const QUERY_KEY = 'facet'
 const FACET = {
   MIN_COUNT: 1,
   LIMIT: 25000,
+  THREADS: 3,
   FIELDS: [
     'country',
     'province_state',
@@ -49,6 +50,7 @@ const getFetchSettings = () => {
   formValues.append('facet', `${true}`)
   formValues.append('facet.mincount', `${FACET.MIN_COUNT}`)
   formValues.append('facet.limit', `${FACET.LIMIT}`)
+  formValues.append('facet.threads', `${FACET.THREADS}`)
   FACET.FIELDS.forEach((field) => formValues.append('facet.field', field))
 
   return {
