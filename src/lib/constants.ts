@@ -95,5 +95,7 @@ export const RESOURCES = {
 
 export const REQUEST_TIMEOUT = 5000
 
-// 60 seconds set arbitrarily for now
-export const CHAT_REQUEST_TIMEOUT = 60_000
+// BioChat answers Solr-only questions (specimen lookups, galleries, counts)
+// in seconds, but an LLM-written answer costs one or two CPU model calls of
+// 30-50 s each, so the request budget has to cover that.
+export const CHAT_REQUEST_TIMEOUT = 180_000

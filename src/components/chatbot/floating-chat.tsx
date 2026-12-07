@@ -17,7 +17,16 @@ const VIEWPORT_MARGIN = { width: 32, height: 96 }
 export const FloatingChat = () => {
   const { pathname } = useLocation()
   const [open, setOpen] = useState(false)
-  const { messages, input, setInput, submit, isPending } = useChat()
+  const {
+    messages,
+    input,
+    setInput,
+    attachments,
+    addAttachments,
+    removeAttachment,
+    submit,
+    isPending,
+  } = useChat()
   const { size, onResizeHandleMouseDown } = useResizablePanel(DEFAULT_SIZE)
 
   if (pathname === PATHS.CHATBOT) {
@@ -55,10 +64,13 @@ export const FloatingChat = () => {
             </Button>
           </div>
           <ChatPanel
+            attachments={attachments}
             input={input}
             isPending={isPending}
             messages={messages}
+            onAddAttachments={addAttachments}
             onInputChange={setInput}
+            onRemoveAttachment={removeAttachment}
             onSubmit={submit}
           />
         </div>

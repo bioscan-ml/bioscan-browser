@@ -44,8 +44,9 @@ function App() {
   return (
     <QueryClientProvider client={queryClient}>
       <BookmarksContextProvider>
-        <ChatContextProvider>
-          <BrowserRouter>
+        <BrowserRouter>
+          {/* Inside the router: the chat reads the active specimen from the URL. */}
+          <ChatContextProvider>
             <TopBar />
             <main>
               <Routes>
@@ -57,8 +58,8 @@ function App() {
             <FloatingChat />
             <Toaster />
             <ScrollToTop />
-          </BrowserRouter>
-        </ChatContextProvider>
+          </ChatContextProvider>
+        </BrowserRouter>
       </BookmarksContextProvider>
     </QueryClientProvider>
   )

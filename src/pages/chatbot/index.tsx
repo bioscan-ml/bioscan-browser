@@ -4,7 +4,16 @@ import { Badge } from '@/components/ui/badge'
 import { useChat } from '@/lib/chatbot/useChat'
 
 export const Chatbot = () => {
-  const { messages, input, setInput, submit, isPending } = useChat()
+  const {
+    messages,
+    input,
+    setInput,
+    attachments,
+    addAttachments,
+    removeAttachment,
+    submit,
+    isPending,
+  } = useChat()
 
   return (
     <PageContent>
@@ -20,10 +29,13 @@ export const Chatbot = () => {
         </div>
         <div className="flex h-[70vh] flex-col rounded-sm border bg-muted">
           <ChatPanel
+            attachments={attachments}
             input={input}
             isPending={isPending}
             messages={messages}
+            onAddAttachments={addAttachments}
             onInputChange={setInput}
+            onRemoveAttachment={removeAttachment}
             onSubmit={submit}
           />
         </div>
