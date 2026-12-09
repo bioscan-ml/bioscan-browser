@@ -137,7 +137,7 @@ export const useChatMessages = () => {
     setAttachments([])
 
     try {
-      const { reply, link, actions } = await sendMessage({
+      const { reply, link, actions, charts, images: resultImages } = await sendMessage({
         message,
         images,
         activeProcessIds,
@@ -149,6 +149,8 @@ export const useChatMessages = () => {
           content: reply,
           link,
           actions: actions.length ? actions : undefined,
+          charts: charts.length ? charts : undefined,
+          images: resultImages.length ? resultImages : undefined,
         },
       ])
     } catch (error) {

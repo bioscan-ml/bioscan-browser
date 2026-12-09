@@ -57,6 +57,16 @@ export type ChatAction =
       explore_path: string | null
     }
 
+export type ChatChart = Record<string, unknown>
+
+export type ChatImageArtifact = {
+  url: string
+  label?: string
+  caption?: string
+  process_id?: string
+  variant?: string
+}
+
 // An image the user attached to a message. `previewUrl` is an object URL that
 // only exists in this page; it is dropped when messages are persisted.
 export type ChatAttachment = { name: string; previewUrl?: string }
@@ -67,6 +77,8 @@ export type ChatMessage = {
   error?: boolean
   link?: ChatLink
   actions?: ChatAction[]
+  charts?: ChatChart[]
+  images?: ChatImageArtifact[]
   attachments?: ChatAttachment[]
 }
 
@@ -105,6 +117,8 @@ type ChatCompletionResponse = {
   choices?: { message?: { content?: string } }[]
   link?: ChatLink
   actions?: ChatAction[]
+  charts?: ChatChart[]
+  images?: ChatImageArtifact[]
 }
 
 type ChatErrorResponse = { error?: string | { message?: string } }
@@ -240,12 +254,20 @@ export const useSendMessage = () => {
       const data = (await res.json()) as ChatCompletionResponse
       const reply = data.choices?.[0]?.message?.content
       const actions = Array.isArray(data.actions) ? data.actions : []
+      const charts = Array.isArray(data.charts) ? data.charts : []
+      const resultImages = Array.isArray(data.images) ? data.images : []
 
-      if (!reply && !actions.length) {
+      if (!reply && !actions.length && !charts.length && !resultImages.length) {
         throw new ChatRequestError(res.status)
       }
 
-      return { reply: reply ?? '', link: data.link, actions }
+      return {
+        reply: reply ?? '',
+        link: data.link,
+        actions,
+        charts,
+        images: resultImages,
+      }
     },
   })
 

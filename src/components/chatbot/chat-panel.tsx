@@ -4,6 +4,7 @@ import { Textarea } from '@/components/ui/textarea'
 import { MAX_CHAT_ATTACHMENTS } from '@/hooks/chatbot/useChatMessages'
 import { ChatAttachment, ChatMessage } from '@/hooks/chatbot/useSendMessage'
 import { cn } from '@/lib/cn'
+import { ChatArtifacts } from './chat-artifacts'
 import {
   ExternalLinkIcon,
   Loader2Icon,
@@ -239,6 +240,7 @@ const ChatBubble = ({
   onOpenSpecimen: (processid: string) => void
 }) => {
   const hasActions = !!message.actions?.length
+  const hasArtifacts = !!(message.charts?.length || message.images?.length)
 
   return (
     <div
@@ -250,7 +252,7 @@ const ChatBubble = ({
       <div
         className={cn(
           'max-w-[80%] rounded-md px-4 py-2 text-sm',
-          hasActions && 'w-full',
+          (hasActions || hasArtifacts) && 'w-full max-w-[95%]',
           message.error
             ? 'bg-destructive/10 text-destructive border border-destructive/30'
             : message.role === 'user'
@@ -271,6 +273,9 @@ const ChatBubble = ({
             actions={message.actions ?? []}
             onOpenSpecimen={onOpenSpecimen}
           />
+        ) : null}
+        {hasArtifacts ? (
+          <ChatArtifacts charts={message.charts ?? []} images={message.images ?? []} />
         ) : null}
         {/* Actions carry their own links; `link` is the fallback for text-only answers. */}
         {!hasActions && message.link?.status === 'available' ? (

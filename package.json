@@ -46,7 +46,8 @@
     "react-router-dom": "^6.24.0",
     "recharts": "^2.12.7",
     "tailwind-merge": "^2.3.0",
-    "tailwindcss-animate": "^1.0.7"
+    "tailwindcss-animate": "^1.0.7",
+    "vega-embed": "^7.5.0"
   },
   "devDependencies": {
     "@types/leaflet": "^1.9.12",
