@@ -9,6 +9,7 @@ import {
   useLocation,
 } from 'react-router-dom'
 import { DockedChat } from './components/chatbot/docked-chat'
+import { PageChatResults } from './components/chatbot/page-chat-results'
 import { TopBar } from './components/top-bar'
 import { BookmarksContextProvider } from './lib/bookmarks/provider'
 import { ChatContextProvider } from './lib/chatbot/provider'
@@ -49,6 +50,7 @@ function App() {
           <ChatContextProvider>
             <TopBar />
             <main className="pb-24">
+              <PageChatResults />
               <Routes>
                 {ROUTES.map((route) => (
                   <Route key={route.path} {...route} />
