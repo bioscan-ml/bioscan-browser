@@ -1,4 +1,8 @@
-import { BACKEND_BASE_PATH, CHAT_REQUEST_TIMEOUT } from '@/lib/constants'
+import {
+  BACKEND_BASE_PATH,
+  CHAT_IMAGE_REQUEST_TIMEOUT,
+  CHAT_REQUEST_TIMEOUT,
+} from '@/lib/constants'
 import { useMutation } from '@tanstack/react-query'
 
 export type ChatImageType =
@@ -244,7 +248,9 @@ export const useSendMessage = () => {
         body: JSON.stringify(body),
         // Without this a stalled backend leaves the chat stuck on
         // "Thinking..." forever. Rejects with a TimeoutError DOMException.
-        signal: AbortSignal.timeout(CHAT_REQUEST_TIMEOUT),
+        signal: AbortSignal.timeout(
+          images.length ? CHAT_IMAGE_REQUEST_TIMEOUT : CHAT_REQUEST_TIMEOUT,
+        ),
       })
 
       if (!res.ok) {
