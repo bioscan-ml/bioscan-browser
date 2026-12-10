@@ -8,7 +8,7 @@ import {
   Routes,
   useLocation,
 } from 'react-router-dom'
-import { FloatingChat } from './components/chatbot/floating-chat'
+import { DockedChat } from './components/chatbot/docked-chat'
 import { TopBar } from './components/top-bar'
 import { BookmarksContextProvider } from './lib/bookmarks/provider'
 import { ChatContextProvider } from './lib/chatbot/provider'
@@ -48,14 +48,14 @@ function App() {
           {/* Inside the router: the chat reads the active specimen from the URL. */}
           <ChatContextProvider>
             <TopBar />
-            <main>
+            <main className="pb-24">
               <Routes>
                 {ROUTES.map((route) => (
                   <Route key={route.path} {...route} />
                 ))}
               </Routes>
             </main>
-            <FloatingChat />
+            <DockedChat />
             <Toaster />
             <ScrollToTop />
           </ChatContextProvider>

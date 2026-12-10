@@ -1,25 +1,15 @@
-import { Button, buttonVariants } from '@/components/ui/button'
+import { buttonVariants } from '@/components/ui/button'
 import { ScrollArea } from '@/components/ui/scroll-area'
-import { Textarea } from '@/components/ui/textarea'
-import { MAX_CHAT_ATTACHMENTS } from '@/hooks/chatbot/useChatMessages'
-import { ChatAttachment, ChatMessage } from '@/hooks/chatbot/useSendMessage'
+import {
+  ChatAttachment,
+  ChatLink,
+  ChatMessage,
+} from '@/hooks/chatbot/useSendMessage'
 import { cn } from '@/lib/cn'
 import { ChatArtifacts } from './chat-artifacts'
-import {
-  ExternalLinkIcon,
-  Loader2Icon,
-  PaperclipIcon,
-  SendIcon,
-  XIcon,
-} from 'lucide-react'
-import {
-  ClipboardEvent,
-  DragEvent,
-  FormEvent,
-  useEffect,
-  useRef,
-  useState,
-} from 'react'
+import { ChatInput, useAttachmentDrop } from './chat-input'
+import { ExternalLinkIcon, Loader2Icon, PaperclipIcon } from 'lucide-react'
+import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import { ChatActions, ChatRecordDialog } from './chat-actions'
 
@@ -49,46 +39,17 @@ export const ChatPanel = ({
   onRemoveAttachment,
   scrollAreaClassName,
 }: ChatPanelProps) => {
-  const fileInputRef = useRef<HTMLInputElement>(null)
   // Specimen opened from an action card; the dialog lives here so it works
   // on every page and keeps the chat open underneath.
   const [openProcessId, setOpenProcessId] = useState<string | null>(null)
-  const canAttach = !isPending && attachments.length < MAX_CHAT_ATTACHMENTS
-  // An attachment alone is enough: the backend asks its default question.
-  const canSend = !isPending && (!!input.trim() || attachments.length > 0)
-
-  const handleSubmit = (e: FormEvent) => {
-    e.preventDefault()
-    onSubmit()
-  }
-
-  const handleDragOver = (e: DragEvent<HTMLDivElement>) => {
-    // Without this the browser navigates to the dropped file.
-    if (canAttach && Array.from(e.dataTransfer.types).includes('Files')) {
-      e.preventDefault()
-    }
-  }
-
-  const handleDrop = (e: DragEvent<HTMLDivElement>) => {
-    const files = Array.from(e.dataTransfer.files)
-    if (!files.length) return
-    e.preventDefault()
-    if (canAttach) onAddAttachments(files)
-  }
-
-  const handlePaste = (e: ClipboardEvent<HTMLTextAreaElement>) => {
-    const files = Array.from(e.clipboardData.files)
-    if (!files.length || !canAttach) return
-    e.preventDefault()
-    onAddAttachments(files)
-  }
+  const dropHandlers = useAttachmentDrop({
+    isPending,
+    attachmentCount: attachments.length,
+    onAddAttachments,
+  })
 
   return (
-    <div
-      className="flex min-h-0 flex-1 flex-col"
-      onDragOver={handleDragOver}
-      onDrop={handleDrop}
-    >
+    <div className="flex min-h-0 flex-1 flex-col" {...dropHandlers}>
       <ScrollArea className={cn('flex-1 p-4', scrollAreaClassName)}>
         {messages.length === 0 ? (
           <p className="text-muted-foreground text-sm italic">
@@ -112,114 +73,20 @@ export const ChatPanel = ({
           </div>
         ) : null}
       </ScrollArea>
-      <form className="border-t p-3" onSubmit={handleSubmit}>
-        {attachments.length ? (
-          <div className="mb-2 flex flex-wrap gap-2">
-            {attachments.map((file, index) => (
-              <PendingAttachment
-                key={`${file.name}-${index}`}
-                file={file}
-                onRemove={() => onRemoveAttachment(index)}
-              />
-            ))}
-          </div>
-        ) : null}
-        <div className="flex items-end gap-2">
-          <input
-            accept="image/*"
-            className="hidden"
-            multiple
-            onChange={(e) => {
-              onAddAttachments(Array.from(e.currentTarget.files ?? []))
-              e.currentTarget.value = ''
-            }}
-            ref={fileInputRef}
-            type="file"
-          />
-          <Button
-            aria-label="Attach an insect image"
-            disabled={!canAttach}
-            onClick={() => fileInputRef.current?.click()}
-            size="icon"
-            title="Attach an insect image (or drop / paste one)"
-            type="button"
-            variant="outline"
-          >
-            <PaperclipIcon className="w-4 h-4" />
-          </Button>
-          <Textarea
-            className="min-h-10 resize-none"
-            onChange={(e) => onInputChange(e.currentTarget.value)}
-            onKeyDown={(e) => {
-              if (e.key === 'Enter' && !e.shiftKey) {
-                e.preventDefault()
-                onSubmit()
-              }
-            }}
-            onPaste={handlePaste}
-            placeholder={
-              attachments.length
-                ? 'Ask about the attached image, or just send it...'
-                : 'Type a message...'
-            }
-            value={input}
-          />
-          <Button
-            aria-label="Send"
-            disabled={!canSend}
-            size="icon"
-            type="submit"
-          >
-            <SendIcon className="w-4 h-4" />
-          </Button>
-        </div>
-      </form>
+      <ChatInput
+        attachments={attachments}
+        className="border-t p-3"
+        input={input}
+        isPending={isPending}
+        onAddAttachments={onAddAttachments}
+        onInputChange={onInputChange}
+        onRemoveAttachment={onRemoveAttachment}
+        onSubmit={onSubmit}
+      />
       <ChatRecordDialog
         onClose={() => setOpenProcessId(null)}
         processid={openProcessId}
       />
-    </div>
-  )
-}
-
-// Thumbnail of an image waiting to be sent. The object URL is created and
-// revoked inside one effect so React's StrictMode double-mount (which runs
-// cleanup once in development) cannot leave a revoked URL on screen.
-const PendingAttachment = ({
-  file,
-  onRemove,
-}: {
-  file: File
-  onRemove: () => void
-}) => {
-  const [previewUrl, setPreviewUrl] = useState<string>()
-
-  useEffect(() => {
-    const url = URL.createObjectURL(file)
-    setPreviewUrl(url)
-    return () => URL.revokeObjectURL(url)
-  }, [file])
-
-  return (
-    <div className="relative">
-      {previewUrl ? (
-        <img
-          alt={file.name}
-          className="h-14 w-14 rounded-md border object-cover"
-          src={previewUrl}
-          title={file.name}
-        />
-      ) : (
-        <div className="h-14 w-14 rounded-md border bg-muted" />
-      )}
-      <button
-        aria-label={`Remove ${file.name}`}
-        className="absolute -right-1.5 -top-1.5 rounded-full border bg-background p-0.5 shadow"
-        onClick={onRemove}
-        type="button"
-      >
-        <XIcon className="h-3 w-3" />
-      </button>
     </div>
   )
 }
@@ -231,6 +98,25 @@ const LINK_PLACEHOLDER_COPY: Record<string, string> = {
   no_filters: 'No specific filters found for this question.',
   not_applicable: 'No related records for this question.',
 }
+
+// Fallback link for text-only answers; actions carry their own links.
+export const MessageLink = ({ link }: { link: ChatLink }) =>
+  link.status === 'available' ? (
+    <Link
+      className={cn(
+        buttonVariants({ variant: 'outline', size: 'sm' }),
+        'mt-2 h-7 gap-1.5 px-2 text-xs',
+      )}
+      to={link.url}
+    >
+      <ExternalLinkIcon className="h-3 w-3" />
+      {link.label}
+    </Link>
+  ) : (
+    <p className="text-muted-foreground mt-2 text-xs italic">
+      {LINK_PLACEHOLDER_COPY[link.status]}
+    </p>
+  )
 
 const ChatBubble = ({
   message,
@@ -278,22 +164,8 @@ const ChatBubble = ({
           <ChatArtifacts charts={message.charts ?? []} images={message.images ?? []} />
         ) : null}
         {/* Actions carry their own links; `link` is the fallback for text-only answers. */}
-        {!hasActions && message.link?.status === 'available' ? (
-          <Link
-            className={cn(
-              buttonVariants({ variant: 'outline', size: 'sm' }),
-              'mt-2 h-7 gap-1.5 px-2 text-xs',
-            )}
-            to={message.link.url}
-          >
-            <ExternalLinkIcon className="h-3 w-3" />
-            {message.link.label}
-          </Link>
-        ) : null}
-        {!hasActions && message.link && message.link.status !== 'available' ? (
-          <p className="text-muted-foreground mt-2 text-xs italic">
-            {LINK_PLACEHOLDER_COPY[message.link.status]}
-          </p>
+        {!hasActions && message.link ? (
+          <MessageLink link={message.link} />
         ) : null}
       </div>
     </div>
