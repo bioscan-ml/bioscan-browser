@@ -8,8 +8,11 @@ import {
   Routes,
   useLocation,
 } from 'react-router-dom'
+import { DockedChat } from './components/chatbot/docked-chat'
+import { PageChatResults } from './components/chatbot/page-chat-results'
 import { TopBar } from './components/top-bar'
 import { BookmarksContextProvider } from './lib/bookmarks/provider'
+import { ChatContextProvider } from './lib/chatbot/provider'
 import { PATHS } from './lib/constants'
 import { About } from './pages/about'
 import { FindSimilar } from './pages/find-similar'
@@ -20,6 +23,7 @@ import { Report } from './pages/report'
 import { Search } from './pages/search'
 import { StyleGuide } from './pages/style-guide'
 import { TaxonomyTree } from './pages/taxonomy-tree'
+import { Chatbot } from './pages/chatbot'
 
 const queryClient = new QueryClient()
 
@@ -33,6 +37,7 @@ const ROUTES = [
   { path: PATHS.STYLE_GUIDE, Component: StyleGuide },
   { path: PATHS.ABOUT, Component: About },
   { path: PATHS.MY_BOOKMARKS, Component: MyBookmarks },
+  { path: PATHS.CHATBOT, Component: Chatbot },
   { path: '*', element: <Navigate to={PATHS.HOME} replace /> },
 ]
 
@@ -41,16 +46,21 @@ function App() {
     <QueryClientProvider client={queryClient}>
       <BookmarksContextProvider>
         <BrowserRouter>
-          <TopBar />
-          <main>
-            <Routes>
-              {ROUTES.map((route) => (
-                <Route key={route.path} {...route} />
-              ))}
-            </Routes>
-          </main>
-          <Toaster />
-          <ScrollToTop />
+          {/* Inside the router: the chat reads the active specimen from the URL. */}
+          <ChatContextProvider>
+            <TopBar />
+            <main className="pb-24">
+              <PageChatResults />
+              <Routes>
+                {ROUTES.map((route) => (
+                  <Route key={route.path} {...route} />
+                ))}
+              </Routes>
+            </main>
+            <DockedChat />
+            <Toaster />
+            <ScrollToTop />
+          </ChatContextProvider>
         </BrowserRouter>
       </BookmarksContextProvider>
     </QueryClientProvider>

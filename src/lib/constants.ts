@@ -2,6 +2,7 @@ import { Doc } from '@/types/response-data'
 
 export const PATHS = {
   ABOUT: '/about',
+  CHATBOT: '/chatbot',
   FIND_SIMILAR: '/find-similar',
   HOME: '/',
   MY_BOOKMARKS: '/my-bookmarks',
@@ -90,3 +91,9 @@ export const RESOURCES = {
 }
 
 export const REQUEST_TIMEOUT = 15000
+
+// BioChat answers Solr-only questions (specimen lookups, galleries, counts)
+// in seconds, but an LLM-written answer costs one or two CPU model calls of
+// 30-50 s each, so the request budget has to cover that.
+export const CHAT_REQUEST_TIMEOUT = 180_000
+export const CHAT_IMAGE_REQUEST_TIMEOUT = 300_000

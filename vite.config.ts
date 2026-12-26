@@ -13,6 +13,11 @@ export default defineConfig({
   server: {
     open: true,
     proxy: {
+      '/api/bioscan-browser': {
+        target: process.env.BIOSCAN_BACKEND_URL ?? 'http://localhost:5001',
+        changeOrigin: true,
+        rewrite: (path) => path.replace(/^\/api\/bioscan-browser/, ''),
+      },
       '/api': {
         target: 'https://api.bioscan-ml.org',
         changeOrigin: true,
